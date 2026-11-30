@@ -1,0 +1,1376 @@
+{
+  "info": {
+    "name": "Lanchonete API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Coleção revisada para compartilhamento, com 34 requisições originais reorganizadas. Antes de executar: iniciar a API local em localhost:8080; configurar e-mails e senhas de teste nas variáveis locais; provisionar um ADMIN e cadastrar um CLIENTE vinculado; executar os logins. Os IDs são exemplos do banco original: consultar ou criar dados e ajustar as variáveis antes de testar. Pagamentos aprovado e recusado exigem pedidos distintos com pagamento pendente. Não executar exclusões ou a coleção inteira automaticamente em dados reais; usar banco de teste. Os resultados indicados são expectativas, não evidências de execução desta versão."
+  },
+  "item": [
+    {
+      "name": "01 - Autenticação e usuários",
+      "item": [
+        {
+          "name": "Cadastrar Usuário Teste (perfil inicial CLIENTE)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Administrador Teste\",\n    \"email\": \"{{email_admin}}\",\n    \"senha\": \"{{senha_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Cadastro público: cria perfil CLIENTE, não ADMIN. Para login ADMIN, é necessário provisionar o perfil por procedimento local autorizado do projeto. Não usar senha real."
+          },
+          "response": []
+        },
+        {
+          "name": "Login CLIENTE - Gerar Token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"token_cliente\", pm.response.json().token);",
+                  "} else {",
+                  "    pm.collectionVariables.unset(\"token_cliente\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email_cliente}}\",\n    \"senha\": \"{{senha_cliente}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "login"
+              ]
+            },
+            "description": "CLIENTE: conta vinculada existente. Script original armazena token_cliente após login 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Login ADMIN - Gerar Token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"token_admin\", pm.response.json().token);",
+                  "} else {",
+                  "    pm.collectionVariables.unset(\"token_admin\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email_admin}}\",\n    \"senha\": \"{{senha_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "login"
+              ]
+            },
+            "description": "ADMIN: conta com perfil ADMIN previamente provisionado. Script original armazena token_admin após login 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Consentimento LGPD",
+      "item": [
+        {
+          "name": "Cadastrar Usuário com consentimento - LGPD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Cliente Teste LGPD\",\n    \"email\": \"{{email_consentimento}}\",\n    \"senha\": \"{{senha_lgpd}}\",\n    \"consentimentoFidelidade\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Cadastro público com consentimento true; e-mail de teste ainda não cadastrado."
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Usuário sem consentimento - LGPD",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Cliente Sem Consentimento\",\n    \"email\": \"{{email_sem_consentimento}}\",\n    \"senha\": \"{{senha_lgpd}}\",\n    \"consentimentoFidelidade\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Cadastro público com consentimento false; e-mail de teste ainda não cadastrado."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Produtos e estoque",
+      "item": [
+        {
+          "name": "Consultar Estoque- JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/produtos/{{produto_estoque_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "produtos",
+                "{{produto_estoque_id}}"
+              ]
+            },
+            "description": "CLIENTE: consulta do produto de estoque existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Pedido-Teste de Estoque JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_estoque_id}}\n            },\n            \"quantidade\": 5\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: produto com pelo menos 5 unidades; verificar estoque antes e depois."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Pedidos",
+      "item": [
+        {
+          "name": "Cadastrar Pedido",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_id}}\n            },\n            \"quantidade\": 2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: cliente e produto existentes, estoque suficiente."
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Pedido para Teste ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_estoque_id}}\n            },\n            \"quantidade\": 1\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "ADMIN: cliente e produto de estoque existentes; quantidade 1."
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Pedido- Proprio Cliente JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_estoque_id}}\n            },\n            \"quantidade\": 1\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "CLIENTE: conta previamente cadastrada e vinculada a cliente; API define o cliente autenticado."
+          },
+          "response": []
+        },
+        {
+          "name": "lista de pedidos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: consulta geral."
+          },
+          "response": []
+        },
+        {
+          "name": "busca pedido por id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_consulta_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_consulta_id}}"
+              ]
+            },
+            "description": "ADMIN: pedido existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Filtrar Pedidos APP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos?canalPedido=APP",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "canalPedido",
+                  "value": "APP"
+                }
+              ]
+            },
+            "description": "ADMIN: filtro por APP."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Próprios Pedidos - CLIENTE (cópia original)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "CLIENTE: lista somente seus pedidos; autenticação explicitada."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Próprios Pedidos - CLIENTE JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "CLIENTE: lista somente seus pedidos; requisição duplicada preservada."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Status Pedido ADMIN",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"PREPARANDO\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_status_id}}/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_status_id}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "ADMIN: pedido ativo e elegível para PREPARANDO."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar Pedido - ADMIN",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"CANCELADO\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_cancelar_id}}/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_cancelar_id}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "ADMIN: pedido ativo, não entregue; rota /status; cancelamento pode repor estoque."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Pedido ADMIN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_excluir_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_excluir_id}}"
+              ]
+            },
+            "description": "ADMIN: operação destrutiva; use somente pedido de teste cancelado para evitar perda de estoque."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Pedido - ADMIN JWT",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_cancelado_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_cancelado_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "ADMIN: operação destrutiva; usar pedido de teste já cancelado."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Pagamento simulado",
+      "item": [
+        {
+          "name": "Cadastrar Pedido para Teste de Pagamento",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_id}}\n            },\n            \"quantidade\": 2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: cria pedido para pagamento; use ID retornado na variável do teste de pagamento correspondente."
+          },
+          "response": []
+        },
+        {
+          "name": "Pagamento aprovado ADMIN",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"APROVADO\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_aprovar_id}}/pagamento",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_aprovar_id}}",
+                "pagamento"
+              ]
+            },
+            "description": "ADMIN: pedido distinto, pagamento PENDENTE. Simula APROVADO."
+          },
+          "response": []
+        },
+        {
+          "name": "Pagamento recusado",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "\"RECUSADO\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_recusar_id}}/pagamento",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_recusar_id}}",
+                "pagamento"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "ADMIN: pedido distinto, pagamento PENDENTE. Simula RECUSADO."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Testes negativos e segurança",
+      "item": [
+        {
+          "name": "Pedido sem Canal",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_id}}\n            },\n            \"quantidade\": 2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: cliente e produto existentes; canalPedido omitido. Esperado: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Pedido com Quantidade Negativa",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_id}}\n            },\n            \"quantidade\": -2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: cliente e produto existentes; quantidade negativa. Esperado: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Pedido com Produto Inexistente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_inexistente_id}}\n            },\n            \"quantidade\": 2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: cliente existente, produto inexistente. Esperado: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Pedido com Produto Inexistente - cópia original",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_inexistente_id}}\n            },\n            \"quantidade\": 2\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "Requisição duplicada preservada da coleção original. ADMIN: produto inexistente. Esperado: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Pedido com Estoque Insuficiente- JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": {\n        \"id\": {{cliente_id}}\n    },\n    \"canalPedido\": \"APP\",\n    \"itens\": [\n        {\n            \"produto\": {\n                \"id\": {{produto_estoque_id}}\n            },\n            \"quantidade\": 60\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "ADMIN: estoque do produto inferior a 60; cliente existente. Esperado: 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Pedidos - Sem Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Sem autenticação, inclusive sem herdar o token da coleção. Esperado: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Pedidos - Token Inválido (401)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "tokeninvalido123",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "Token deliberadamente inválido (não é credencial). Esperado: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Pedido - Cliente JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_terceiro_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_terceiro_id}}"
+              ]
+            },
+            "description": "CLIENTE: tentativa de exclusão bloqueada. Esperado: 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar Pedido de Terceiro - CLIENTE (404)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_terceiro_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_terceiro_id}}"
+              ]
+            },
+            "description": "CLIENTE: ID de pedido de outro cliente. Esperado: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Pedido Excluído",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_excluido_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_excluido_id}}"
+              ]
+            },
+            "description": "ADMIN: ID de pedido inexistente ou excluído. Esperado: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Pedido Excluído JWT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/pedidos/{{pedido_excluido_jwt_id}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "{{pedido_excluido_jwt_id}}"
+              ]
+            },
+            "description": "ADMIN: consultar ID inexistente ou excluído. Esperado: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Produto - CLIENTE (403)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nome\": \"Hamburguer Teste Estoque\",\n    \"preco\": 25.0,\n    \"estoque\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/produtos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "produtos"
+              ]
+            },
+            "description": "CLIENTE: tentativa de cadastrar produto, preservada como teste negativo. Esperado: 403. Para cadastrar um produto de preparação, use perfil ADMIN pelo Swagger ou uma cópia desta requisição com token_admin."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token_admin}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_cliente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "senha_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "senha_cliente",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "senha_lgpd",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email_admin",
+      "value": "admin@exemplo.com",
+      "type": "string"
+    },
+    {
+      "key": "email_cliente",
+      "value": "clientevinculado2@exemplo.com",
+      "type": "string"
+    },
+    {
+      "key": "email_consentimento",
+      "value": "consentimento@exemplo.com",
+      "type": "string"
+    },
+    {
+      "key": "email_sem_consentimento",
+      "value": "semconsentimento@exemplo.com",
+      "type": "string"
+    },
+    {
+      "key": "cliente_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "produto_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "produto_estoque_id",
+      "value": "3",
+      "type": "string"
+    },
+    {
+      "key": "produto_inexistente_id",
+      "value": "99999",
+      "type": "string"
+    },
+    {
+      "key": "pedido_status_id",
+      "value": "47",
+      "type": "string"
+    },
+    {
+      "key": "pedido_cancelar_id",
+      "value": "47",
+      "type": "string"
+    },
+    {
+      "key": "pedido_consulta_id",
+      "value": "10",
+      "type": "string"
+    },
+    {
+      "key": "pedido_excluido_id",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "pedido_excluir_id",
+      "value": "43",
+      "type": "string"
+    },
+    {
+      "key": "pedido_recusar_id",
+      "value": "47",
+      "type": "string"
+    },
+    {
+      "key": "pedido_aprovar_id",
+      "value": "44",
+      "type": "string"
+    },
+    {
+      "key": "pedido_terceiro_id",
+      "value": "48",
+      "type": "string"
+    },
+    {
+      "key": "pedido_cancelado_id",
+      "value": "47",
+      "type": "string"
+    },
+    {
+      "key": "pedido_excluido_jwt_id",
+      "value": "44",
+      "type": "string"
+    }
+  ]
+}
